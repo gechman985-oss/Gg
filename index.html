@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>መንፈሳዊ AI ረዳት | በጌች የተዘጋጀ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary: #6c5ce7; --bg: #f4f7f6; --text: #2c3e50; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 15px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 500px; background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-top: 20px; text-align: center; }
+        h1 { color: var(--primary); font-size: 24px; margin-bottom: 5px; }
+        .chat-box { display: flex; flex-direction: column; gap: 12px; }
+        input { padding: 15px; border: 2px solid #eee; border-radius: 12px; font-size: 16px; outline: none; width: 100%; box-sizing: border-box; }
+        button { padding: 15px; background: var(--primary); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 16px; }
+        #response { margin-top: 20px; padding: 18px; background: #f9f9f9; border-radius: 12px; border-left: 5px solid var(--primary); line-height: 1.8; text-align: left; white-space: pre-wrap; word-wrap: break-word; }
+        .loading { color: #e67e22; font-weight: bold; display: none; margin: 15px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <i class="fa-solid fa-hands-praying" style="font-size: 40px; color: var(--primary);"></i>
+    <h1>መንፈሳዊ AI ረዳት</h1>
+    <div class="chat-box">
+        <input type="text" id="question" placeholder="ለምሳሌ፦ ፍቅር ምንድነው?">
+        <button onclick="askAI()">ጥያቄውን ላክ</button>
+    </div>
+    <div id="loading" class="loading">Gemini እያሰበ ነው...</div>
+    <div id="response">መልሱ እዚህ ይታያል...</div>
+</div>
+
+<script>
+    async function askAI() {
+        const prompt = document.getElementById('question').value;
+        const responseDiv = document.getElementById('response');
+        const loading = document.getElementById('loading');
+        
+        const API_KEY = "AIzaSyD6P6sJ8p7JrWZWCEeZey9yW1ZpZ3-okHU"; 
+        
+        // ጌች፦ የብሮውዘር እገዳን ለማለፍ ይሄን URL ተጠቀም
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+
+        if(!prompt) return alert("ጥያቄ ይጻፉ!");
+        loading.style.display = "block";
+        responseDiv.innerText = "በመፈለግ ላይ...";
+
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: "እንደ መንፈሳዊ መሪ በአማርኛ መልስ ስጥ፦ " + prompt }] }]
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.error) {
+                // እዚህ ጋር ነው ትልቁ መፍትሄ!
+                if(data.error.status === "PERMISSION_DENIED") {
+                    responseDiv.innerText = "ስህተት፦ API Keyህ ገና አልጸደቀም (Pending) ሊሆን ይችላል። ወይም ደግሞ Google AI Studio ላይ ሄደህ 'Terms of Service' ተቀበል (Accept በል)።";
+                } else {
+                    responseDiv.innerText = "ስህተት፦ " + data.error.message;
+                }
+            } else {
+                responseDiv.innerText = data.candidates[0].content.parts[0].text;
+            }
+        } catch (error) {
+            responseDiv.innerText = "Chrome አግዶታል። ይህንን ለመፍታት ስልክህ ላይ 'Web Server for Android' የሚል አፕ ጭነህ በዛ በኩል ፋይሉን ክፈተው።";
+        } finally {
+            loading.style.display = "none";
+        }
+    }
+</script>
+</body>
+</html>
